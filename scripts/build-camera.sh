@@ -65,6 +65,10 @@ if new not in s:
     open(p, "w").write(s.replace(old, new, 1))
 print("tradefed-tests-list guarded")
 PY
+#    test-suite packaging (CTS, VTS, MTS ...) needs the skipped suites; a modules-only build does not use it
+for t in autorepro catbox csuite cts cts_root dts mcts mts sts vts-core-tests wvts; do
+  rm -f "build/make/core/tasks/$t.mk"
+done
 export GOGC="${GOGC:-50}" ROOMSERVICE_BRANCHES=none ALLOW_MISSING_DEPENDENCIES=true
 set +u; source build/envsetup.sh; lunch lineage_gts210vewifi-bp1a-userdebug; set -u
 m -j"$JOBS" \
