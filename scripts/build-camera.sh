@@ -11,6 +11,8 @@ JOBS="${JOBS:-$(nproc)}"
 #    same change as patches/0001-msm8976-common-re-enable-camera.patch)
 C="$SRC/device/samsung/msm8976-common"
 [ -f "$C/camera/Android.mk.old" ] && mv "$C/camera/Android.mk.old" "$C/camera/Android.mk"
+# Android 15: String8::string() is private; c_str() is the replacement
+sed -i 's/\.string()/.c_str()/g' "$C"/camera/*.cpp
 python3 - "$C/msm8976.mk" <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
