@@ -53,20 +53,10 @@ print("fsgen guard applied")
 PY
 
 # 4. The tree is partial (see sync-tree.sh SKIP): let Soong tolerate references to missing modules,
-#    and make the tradefed test-list task skip folders from skipped projects
+#    and drop make tasks that package test suites and tradefed (skipped projects; a modules-only build
+#    does not use them)
 cd "$SRC"
-python3 - build/make/core/tasks/tradefed-tests-list.mk <<'PY'
-import sys
-p = sys.argv[1]; s = open(p).read()
-old = '$(eval tradefed_tests += $(shell find $(dir) -type f -name "*.xml")))'
-new = '$(if $(wildcard $(dir)),$(eval tradefed_tests += $(shell find $(dir) -type f -name "*.xml"))))'
-if new not in s:
-    assert old in s, "tradefed-tests-list anchor not found"
-    open(p, "w").write(s.replace(old, new, 1))
-print("tradefed-tests-list guarded")
-PY
-#    test-suite packaging (CTS, VTS, MTS ...) needs the skipped suites; a modules-only build does not use it
-for t in autorepro catbox csuite cts cts_root dts mcts mts sts vts-core-tests wvts; do
+for t in autorepro catbox csuite cts cts_root dts mcts mts sts vts-core-tests wvts prebuilt_tradefed tradefed-tests-list; do
   rm -f "build/make/core/tasks/$t.mk"
 done
 export GOGC="${GOGC:-50}" ROOMSERVICE_BRANCHES=none ALLOW_MISSING_DEPENDENCIES=true
