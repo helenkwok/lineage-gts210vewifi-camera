@@ -52,8 +52,10 @@ if guard not in s:
 print("fsgen guard applied")
 PY
 
-# 4. The tree is partial (see sync-tree.sh SKIP): let Soong tolerate references to missing modules
+# 4. The tree is partial (see sync-tree.sh SKIP): let Soong tolerate references to missing modules,
+#    and give make's task files the empty folders they scan
 cd "$SRC"
+mkdir -p tools/tradefederation/core/res/config
 export GOGC="${GOGC:-50}" ROOMSERVICE_BRANCHES=none ALLOW_MISSING_DEPENDENCIES=true
 set +u; source build/envsetup.sh; lunch lineage_gts210vewifi-bp1a-userdebug; set -u
 m -j"$JOBS" \
