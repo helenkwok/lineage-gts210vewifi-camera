@@ -53,9 +53,18 @@ print("fsgen guard applied")
 PY
 
 # 4. The tree is partial (see sync-tree.sh SKIP): let Soong tolerate references to missing modules,
-#    and give make's task files the empty folders they scan
+#    and make the tradefed test-list task skip folders from skipped projects
 cd "$SRC"
-mkdir -p tools/tradefederation/core/res/config
+python3 - build/make/core/tasks/tradefed-tests-list.mk <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+old = '$(eval tradefed_tests += $(shell find $(dir) -type f -name "*.xml")))'
+new = '$(if $(wildcard $(dir)),$(eval tradefed_tests += $(shell find $(dir) -type f -name "*.xml"))))'
+if new not in s:
+    assert old in s, "tradefed-tests-list anchor not found"
+    open(p, "w").write(s.replace(old, new, 1))
+print("tradefed-tests-list guarded")
+PY
 export GOGC="${GOGC:-50}" ROOMSERVICE_BRANCHES=none ALLOW_MISSING_DEPENDENCIES=true
 set +u; source build/envsetup.sh; lunch lineage_gts210vewifi-bp1a-userdebug; set -u
 m -j"$JOBS" \
