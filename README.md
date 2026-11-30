@@ -23,7 +23,7 @@ Camera2 API give up at a fixed 5-second timeout in `CameraDeviceUserShim`.
 
 ## Status
 
-Work in progress. The modules are not yet built or tested on 22.2.
+The modules build on a free GitHub runner (about 2.5 hours per run). Not yet tested on the tablet.
 
 ## Credits
 
