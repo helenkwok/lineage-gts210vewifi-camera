@@ -63,6 +63,7 @@ for t in autorepro catbox csuite cts cts_root dts mcts mts sts vts-core-tests wv
 done
 export GOGC="${GOGC:-50}" ROOMSERVICE_BRANCHES=none ALLOW_MISSING_DEPENDENCIES=true
 set +u; source build/envsetup.sh; lunch lineage_gts210vewifi-bp1a-userdebug; set -u
+touch "$SRC/.build-start"
 m -j"$JOBS" \
   camera.msm8952 libshims_camera camera.device@1.0-impl \
   android.hardware.camera.provider@2.4-impl android.hardware.camera.provider@2.4-legacy \
@@ -74,8 +75,10 @@ mkdir -p "$REPO_DIR/artifacts"
 #    (this device keeps vendor files under system/vendor; search whichever folders exist)
 cd "$OUT"
 dirs=""; for d in system vendor; do if [ -d "$d" ]; then dirs="$dirs $d"; fi; done
-#    Take every camera file the build installed: the provider also links the camera HIDL interface
-#    libraries and camera.device@3.x impls, which the stock ROM does not ship on the vendor side.
-find $dirs -type f \( -name '*camera*' -o -name 'libshims_camera.so' \) \
-    -not -path '*/symbols/*' -print0 | xargs -0 tar czf "$REPO_DIR/artifacts/camera-modules.tar.gz"
+#    Take everything this build installed on the vendor side (the provider pulls in the camera HIDL
+#    interface libraries, camera.device@3.x impls and their vendor deps such as libyuv/libexif/libjpeg,
+#    which the stock ROM does not ship there), plus the device camera modules from system/lib.
+{ find $dirs -path '*/vendor/*' -type f -newer "$SRC/.build-start" -print0
+  find $dirs -type f \( -name 'camera.msm8952.so' -o -name 'libshims_camera.so' \) -print0
+} | xargs -0 tar czf "$REPO_DIR/artifacts/camera-modules.tar.gz"
 tar tzvf "$REPO_DIR/artifacts/camera-modules.tar.gz"
