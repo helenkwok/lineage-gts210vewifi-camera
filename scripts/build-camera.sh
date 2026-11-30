@@ -74,6 +74,8 @@ mkdir -p "$REPO_DIR/artifacts"
 #    (this device keeps vendor files under system/vendor; search whichever folders exist)
 cd "$OUT"
 dirs=""; for d in system vendor; do if [ -d "$d" ]; then dirs="$dirs $d"; fi; done
-find $dirs \( -name 'camera.msm8952.so' -o -name 'libshims_camera.so' -o -name 'camera.device@1.0-impl.so' \
-    -o -name 'android.hardware.camera.provider@2.4-*' \) -print0 | xargs -0 tar czf "$REPO_DIR/artifacts/camera-modules.tar.gz"
-tar tzf "$REPO_DIR/artifacts/camera-modules.tar.gz"
+#    Take every camera file the build installed: the provider also links the camera HIDL interface
+#    libraries and camera.device@3.x impls, which the stock ROM does not ship on the vendor side.
+find $dirs -type f \( -name '*camera*' -o -name 'libshims_camera.so' \) \
+    -not -path '*/symbols/*' -print0 | xargs -0 tar czf "$REPO_DIR/artifacts/camera-modules.tar.gz"
+tar tzvf "$REPO_DIR/artifacts/camera-modules.tar.gz"
